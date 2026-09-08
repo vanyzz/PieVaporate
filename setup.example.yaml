@@ -1,0 +1,68 @@
+# setup.yaml для vaporate — пути под вашу машину (Ubuntu 24, Ryzen 2600)
+# Запуск:  python3 -m vaporate run setup.yaml
+
+workdir: ~/simulation/vaporate_run
+cleanup: false          # true — удалять trajectory_data/dump после каждого шага
+
+emitter:
+  elements:
+    W:
+      mass: 183.85
+      charge: 3
+      fract_occ: 1.0
+      e_fields:          # поля испарения по координационному числу (как в pyvaporate)
+        0: 57e-9
+        1: 27e-9
+        2: 37e-9
+        3: 47e-9
+        4: 57e-9
+        5: 67e-9
+        6: 77e-9
+        7: 87e-9
+        8: 97e-9
+        9: 107e-9
+  source:
+    node_file: none      # или путь к ГОТОВОМУ node-файлу с ФИЗИЧЕСКОЙ решёткой
+    uc_file: none        # (старый emitter.txt с a=5.0 сначала пропустите через
+                         #  `python3 -m vaporate scale-emitter old.txt new.txt 0.633`)
+  basis: BCC
+  lattice_constant: 3.165   # физический W — масштабирование больше нигде не нужно
+  orientation:
+    z: [1, 1, 0]
+    x: auto
+    y: auto
+  radius: 50               # ангстремы; для первой проверки лучше 25-30
+  side_height: 25
+  vacuum_radius: 25
+
+evaporation:
+  tapsim_bin: /home/vanizz/bin/tapsim
+  meshgen_bin: /home/vanizz/bin/meshgen
+  total_events: "5%"       # проценты от числа атомов или абсолютное число
+  events_per_step: "1%"
+  voltage: 1000.0
+  temperature: 0.0
+  activation_energy: 1.0
+
+lammps:
+  enabled: true            # false — чистый TAPSim-прогон для сравнения "с/без MD"
+  bin: /home/vanizz/lammps/src/lmp_mpi
+  cmd_prefix: ""           # MEAM у вас стабилен только на 1 ядре — оставьте пустым
+  library_meam: /home/vanizz/lammps/potentials/library.meam
+  element_meam: /home/vanizz/lammps/potentials/WL.meam
+  mobile:
+    mode: surface_apex     # поверхностные атомы не глубже apex_depth от апекса
+    apex_depth: 40.0       # ангстремы
+    cn_bulk: 8             # объёмный CN для BCC при cn_cutoff 3.0
+  buffer: 8.0              # замороженная оболочка вокруг подвижной зоны, A
+  cn_cutoff: 3.0           # первая коорд. сфера W: 2.74 A < 3.0 < 3.165 A
+  md:
+    steps: 0               # >0 включает термическую МД-стадию перед минимизацией
+    temperature: 300.0
+    timestep: 0.001
+  minimize:
+    style: fire            # надёжнее cg для рыхлых поверхностей
+    etol: 0.0            # сходимость по силе; etol у FIRE срабатывает рано
+    ftol: 1.0e-3         # эВ/A — достаточно для релаксации поверхности
+    maxiter: 10000
+    maxeval: 100000

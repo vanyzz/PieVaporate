@@ -1,4 +1,4 @@
-# setup.yaml для vaporate — пути под вашу машину (Ubuntu 24, Ryzen 2600)
+# setup.yaml для vaporate — пути написаны под мой пк (Ubuntu 24, Ryzen 2600)
 # Запуск:  python3 -m vaporate run setup.yaml
 
 workdir: ~/simulation/vaporate_run
@@ -31,7 +31,7 @@ emitter:
     z: [1, 1, 0]
     x: auto
     y: auto
-  radius: 50               # ангстремы; для первой проверки лучше 25-30
+  radius: 50               # ангстремы
   side_height: 25
   vacuum_radius: 25
 
@@ -45,9 +45,9 @@ evaporation:
   activation_energy: 1.0
 
 lammps:
-  enabled: true            # false — чистый TAPSim-прогон для сравнения "с/без MD"
+  enabled: true            # false — чистый TAPSim-прогон для сравнения "с/без молекулярной динамики"
   bin: /home/vanizz/lammps/src/lmp_mpi
-  cmd_prefix: ""           # MEAM у вас стабилен только на 1 ядре — оставьте пустым
+  cmd_prefix: ""           # MEAM у меня стабилен только на 1 ядре — лучше оставить пустым
   library_meam: /home/vanizz/lammps/potentials/library.meam
   element_meam: /home/vanizz/lammps/potentials/WL.meam
   mobile:

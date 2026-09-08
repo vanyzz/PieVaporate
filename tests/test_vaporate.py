@@ -1,8 +1,6 @@
-"""Тесты vaporate. Запуск: pytest tests/ -v (бинарники TAPSim/LAMMPS не нужны).
+#Запуск: pytest tests/ -v
+#Сквозной тест на маленьком вольфрамовом кончике(tapsim/lammps не используются).
 
-Сквозной тест поднимает фиктивные meshgen/tapsim/lmp и прогоняет весь
-пайплайн на маленьком вольфрамовом кончике.
-"""
 
 import json
 import os
@@ -25,7 +23,7 @@ from vaporate.nodefile import NodeFile
 from vaporate.pipeline import Pipeline
 from vaporate.tapsim import EvaporationRecord, mark_evaporated
 
-A_W = 3.165  # ангстремы
+A_W = 3.165
 
 
 # ----------------------------------------------------------------------
@@ -53,7 +51,7 @@ def bcc_block(a=A_W, n=6):
     return pts * 1e-10
 
 
-# ---------------------------------------------------------------- nodefile
+# -nodefile-
 def test_nodefile_roundtrip(tmp_path):
     coords = bcc_block(n=3)
     ids = np.full(len(coords), 10)
@@ -86,7 +84,7 @@ def test_nodefile_without_numbers(tmp_path):
     assert nf2.numbers[0] == 1  # как нумерует сам TAPSim
 
 
-# ---------------------------------------------------------------- neighbors
+# -neighbors-
 def test_bulk_bcc_coordination():
     coords_a = bcc_block(n=6) * 1e10
     cn = coordination_numbers(coords_a, cutoff=3.0)
@@ -102,14 +100,14 @@ def test_match_points():
     assert dist.max() < 1e-15
 
 
-# ---------------------------------------------------------------- builder
+# -builder-
 def test_build_emitter_physical_lattice(tmp_path):
     cfg = small_config(tmp_path)
     nf = build_emitter(cfg, {"W": 10})
     assert set(np.unique(nf.ids)) == {0, 2, 10}
     atoms = nf.coords[nf.ids == 10] * 1e10
     assert len(atoms) > 100
-    # ближайшее межатомное расстояние = a*sqrt(3)/2 (физический W!)
+    # ближайшее межатомное расстояние = a*sqrt(3)/2 (физический W)
     _, d = match_points(atoms, atoms + 1e-4)  # сдвиг чтобы не найти сам себя
     tree_d = coordination_numbers(atoms, cutoff=2.9)
     assert tree_d.max() == 8
@@ -130,7 +128,7 @@ def test_scale_node_file(tmp_path):
     assert abs(dist_a - A_W * np.sqrt(3) / 2) < 1e-6
 
 
-# ---------------------------------------------------------------- mesh.cfg
+# -mesh.cfg-
 def test_mesh_cfg_per_cn_fields(tmp_path):
     cfg = small_config(tmp_path)
     path = tmp_path / "mesh.cfg"
@@ -144,7 +142,7 @@ def test_mesh_cfg_per_cn_fields(tmp_path):
     assert text.startswith("ASCII")
 
 
-# ---------------------------------------------------------------- tapsim
+# -tapsim-
 def test_mark_evaporated_by_number_and_coords(tmp_path):
     import logging
     coords = bcc_block(n=3)
@@ -152,7 +150,6 @@ def test_mark_evaporated_by_number_and_coords(tmp_path):
     nf.ensure_numbers()
     rec_ok = EvaporationRecord(number=5, node_id=12, start=coords[4].copy(),
                                stop=np.zeros(3), extra=[])
-    # number врёт, но координаты укажут узел 10 (проверка fallback)
     rec_bad = EvaporationRecord(number=99999, node_id=12,
                                 start=coords[10].copy(),
                                 stop=np.zeros(3), extra=[])
@@ -163,7 +160,7 @@ def test_mark_evaporated_by_number_and_coords(tmp_path):
     assert nf.ids.sum() == 12 * (len(coords) - 2)
 
 
-# ---------------------------------------------------------------- lammps io
+# -lammps io-
 def test_data_and_dump_roundtrip(tmp_path):
     coords_a = bcc_block(n=3) * 1e10
     types = np.ones(len(coords_a), dtype=int)
@@ -213,7 +210,7 @@ def test_select_mobile_modes(tmp_path):
     assert len(subset) > mobile.sum()  # буфер добавил замороженных
 
 
-# ---------------------------------------------------------------- e2e
+# -e2e-
 STUB_MESHGEN = """#!/usr/bin/env python3
 import sys
 # meshgen-заглушка: копирует node-файл (вход уже валиден), флаги игнорирует
@@ -311,7 +308,6 @@ def test_full_pipeline_with_stubs(tmp_path):
     m2 = NodeFile.read(tmp_path / "run" / "step_002" / "mesh.txt")
     assert np.array_equal(m1.numbers, m2.numbers)
     assert m1.n_nodes == m2.n_nodes  # узлы не удаляются, а становятся вакуумом
-    # подвижные атомы реально сдвинулись (заглушка LAMMPS двигает на 0.01 A)
     assert any(s["max_disp_A"] >= 0.0099 for s in pipe.stats)
 
     # детекторная карта

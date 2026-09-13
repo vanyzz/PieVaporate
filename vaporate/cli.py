@@ -1,5 +1,3 @@
-"""CLI: python -m vaporate <команда>."""
-
 import argparse
 import sys
 

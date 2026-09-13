@@ -1,9 +1,3 @@
-"""Геометрические утилиты на scipy.cKDTree.
-
-Все функции принимают координаты в ЛЮБЫХ согласованных единицах
-(cutoff в тех же единицах, что и координаты).
-"""
-
 import numpy as np
 from scipy.spatial import cKDTree
 

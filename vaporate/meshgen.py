@@ -1,19 +1,6 @@
-"""meshgen (один раз на весь прогон) и генерация mesh.cfg.
-
-mesh.cfg содержит по 10 записей на элемент: ID = base+CN (10..19 для
-первого элемента), каждая со своим EVAPORATION_FIELD_STRENGTH из
-e_fields[CN] — это механизм "site-specific evaporation fields" pyvaporate.
-"""
-
 import os
 import subprocess
 
-# INPUT_PLC_RECOVERY_HEIGHT — шаг по z (в МЕТРАХ) слоёв PLC-оболочки вокруг
-# образца. Захардкоженный в pyvaporate 1e-8 м рассчитан на кончики в десятки
-# нм; для маленького эмиттера этот шаг больше самого образца, оболочка
-# вырождается и tetgen падает с SIGSEGV. Поэтому подставляем его из
-# фактической высоты эмиттера (~10 слоёв), с потолком 1e-8 (старое поведение
-# для больших эмиттеров).
 MESHGEN_INI = """LEVEL_LIMIT = 0
 
 RESULTS_CHUNK_SIZE = 0

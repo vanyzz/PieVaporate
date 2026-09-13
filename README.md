@@ -2,51 +2,17 @@
 
 Полная реимплементация [pyvaporate](https://github.com/ashtonmv/pyvaporate)
 (TAPSim + LAMMPS для полевого испарения нанокончика), написанная с нуля под
-современный LAMMPS и ветку TapSim_emission. Оригинал 2018 года не работает:
-`units real` вместо `metal`, удалённый `pair_style meam/c`, гигантские
-`group id ...`, зависимость от устаревших API.
-
-## Что делает (та же схема, что у pyvaporate)
-
-1. **Шаг 0.** Эмиттер строится (ASE, BCC/FCC/SC, ориентация, цилиндр +
-   полусфера, вакуумная оболочка, дно-электрод) или импортируется. `meshgen`
-   запускается **один раз за весь прогон**. Начальная разметка ID по
-   координационным числам, опциональная стартовая релаксация поверхности.
-2. **Шаг N.** `tapsim evaporation` испаряет `events_per_step` атомов →
-   испарённые узлы становятся вакуумом (ID 0, узлы не удаляются, номера
-   стабильны) → LAMMPS релаксирует подвижную зону → пересчёт координационных
-   чисел → каждому атому ID = base + CN, у каждого ID своё
-   `EVAPORATION_FIELD_STRENGTH` из `e_fields` (site-specific поля pyvaporate).
-   Атомы с CN=0 (оторвавшиеся) переводятся в вакуум.
-3. **Итог:** `run_stats.csv` по шагам, `final_mesh.txt`, детекторная карта.
-
-## Установка
-
-```bash
-pip install numpy scipy pyyaml ase matplotlib
-# пакет: просто положите каталог vaporate/ рядом или добавьте в PYTHONPATH
-```
-
-## Миграция со старого эмиттера (a = 5.0 Å)
-
-Вариант A (рекомендую): пересобрать с нуля — в `setup.yaml` укажите
-`lattice_constant: 3.165`, `source.node_file: none`. Никакого SCALE в
-пайплайне больше не существует: обе программы работают в одной физической
-геометрии.
-
-Вариант B: одноразово отмасштабировать готовый файл (масштабируются ВСЕ
-узлы, включая вакуум и дно — геометрия остаётся самоподобной):
-
-```bash
-python3 -m vaporate scale-emitter emitter_old.txt emitter_phys.txt 0.633
-```
-
-и указать `source.node_file: emitter_phys.txt`.
+современный LAMMPS и TapSim.
 
 ## Запуск
 
 ```bash
 python3 -m vaporate run setup.yaml            # весь цикл
+
+# тест без TapSim и LAMMPS
+pytest tests/ -v
+
+# визуализация на детекторе
 python3 -m vaporate detector-map ~/simulation/vaporate_run -o map.png
 python3 -m vaporate xyz ~/simulation/vaporate_run   # снапшоты для OVITO
 
@@ -55,13 +21,12 @@ python3 -m vaporate summary    ~/simulation/run_prod -o summary.png
 python3 -m vaporate origin-map ~/simulation/run_prod -o origin.png
 python3 -m vaporate profiles   ~/simulation/run_prod -o profiles.png
 python3 -m vaporate animate    ~/simulation/run_prod --every 4 --fps 10
-pytest tests/ -v                              # тесты, бинарники не нужны
 ```
 
 ## Возобновление и продление прогона
 
 Состояние сохраняется в `state.json` после каждого шага. Если прогон упал
-или был прерван (Ctrl+C, свет, OOM) — просто запустите ту же команду ещё
+или был прерван — можно просто запустите ту же команду ещё
 раз: meshgen и завершённые шаги не пересчитываются, недоделанный шаг
 переделывается с нуля.
 
@@ -70,11 +35,11 @@ python3 -m vaporate run setup.yaml            # продолжит с места
 python3 -m vaporate run setup.yaml --restart  # принудительно с нуля
 ```
 
-Продление законченного прогона: увеличьте `total_events` в setup.yaml и
-запустите снова — испарение продолжится с последней сетки. Использованный
-конфиг каждого прогона сохраняется в `config_used.yaml` (воспроизводимость).
+Можно продлить законченный прогон: увеличить `total_events` в setup.yaml и
+запустить снова — испарение продолжится с последней сетки. Использованный
+конфиг каждого прогона сохраняется в `config_used.yaml`.
 
-Для сравнения «с MD / без MD» сделайте два прогона с `lammps.enabled:
+Для сравнения «с MD / без MD» нужно сделать два прогона с `lammps.enabled:
 true/false` при одинаковом `random_seed` — остальной пайплайн идентичен.
 
 ## Ключевые отличия от pyvaporate (и от run_simulation.py)

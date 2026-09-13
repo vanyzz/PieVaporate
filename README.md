@@ -1,4 +1,4 @@
-# vaporate
+# PieVaporate
 
 Полная реимплементация [pyvaporate](https://github.com/ashtonmv/pyvaporate)
 (TAPSim + LAMMPS для полевого испарения нанокончика), написанная с нуля под

@@ -1,11 +1,3 @@
-"""Релаксация подвижной зоны эмиттера в LAMMPS.
-
-В расчёт передаётся только подвижная зона плюс замороженный буфер
-шириной `buffer` (больше cutoff MEAM ~4.8 A). Заморозка сделана через
-отдельные типы атомов (mobile 1..E, frozen E+1..2E) и fix setforce.
-Термическая МД — опциональная стадия перед минимизацией.
-"""
-
 import os
 import re
 import subprocess
@@ -18,7 +10,6 @@ M2A = 1e10  # метры -> ангстремы
 
 
 def select_mobile(coords_a, cn, cfg_mobile):
-    """Маска подвижных атомов. coords_a — координаты атомов в ангстремах."""
     mode = cfg_mobile["mode"]
     z = coords_a[:, 2]
     apex_z = z.max()
